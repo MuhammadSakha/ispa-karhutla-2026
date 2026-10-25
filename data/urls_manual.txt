@@ -1,0 +1,2 @@
+# Satu URL artikel per baris (baris berawal # diabaikan).
+# Tempel URL berita/siaran pers Kemenkes & Dinkes di sini, lalu jalankan: python main.py scrape

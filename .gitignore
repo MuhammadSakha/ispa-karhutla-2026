@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.vscode/
+.env
+data/cache/
+data/raw/
+data/processed/artikel.csv
+data/processed_cadangan_*/
+fetch.log

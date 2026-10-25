@@ -1,0 +1,18 @@
+requests>=2.31
+beautifulsoup4>=4.12
+lxml>=5.0
+pandas>=2.1
+matplotlib>=3.8
+openpyxl>=3.1
+scipy>=1.11            # korelasi Spearman (pandas)
+tqdm>=4.66
+ipykernel>=6.29
+ipywidgets>=8.0        # progress bar tqdm di notebook
+
+# decode link Google News + ekstraksi isi artikel
+googlenewsdecoder>=0.1.7
+selectolax<1.0         # googlenewsdecoder 0.1.7 butuh backend lama selectolax
+trafilatura>=1.9       # ekstraksi isi artikel lebih bersih
+plotly>=5.20           # grafik interaktif di notebook
+nbformat>=4.2.0        # wajib bila memakai plotly di notebook
+pytest>=8.0            # menjalankan tes
