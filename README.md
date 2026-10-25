@@ -1,13 +1,14 @@
-# Scraping & Analisis ISPA Akibat Karhutla 2026
+# Scraping & Analysis of ISPA Cases Linked to the 2026 Forest and Land Fires
 
-Pipeline: **RSS/URL manual → scraping sopan → ekstraksi angka (regex + gazetteer wilayah) → analisis & grafik → Excel.**
+Pipeline: **RSS/manual URLs → polite scraping → number extraction (regex + region gazetteer) → analysis & charts → Excel.**
 
-Proyek ini mengumpulkan angka kasus ISPA terkait kebakaran hutan dan lahan (karhutla) 2026 dari berita
-media, mengekstraknya secara otomatis, membersihkannya, lalu menyajikannya dalam ringkasan, grafik, dan
-file Excel.
+This project collects figures on ISPA (acute respiratory infection) cases linked to the 2026 forest and
+land fires (*karhutla*) from news media, extracts them automatically, cleans them, and presents them as
+summaries, charts, and an Excel file.
 
-> **Penting:** angka berasal dari berita yang mengutip Kemenkes/Dinkes, bukan dari data resmi mentah.
-> Hasilnya **indikatif** dan harus diverifikasi ke sumber aslinya sebelum dipakai di laporan.
+> **Important:** the figures come from news reports quoting the Ministry of Health (Kemenkes) and
+> provincial/local health offices (Dinkes), not from raw official data. Results are **indicative only**
+> and must be verified against the original sources before being used in any report.
 
 ## Setup (VS Code)
 
@@ -17,89 +18,90 @@ source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Buka folder ini di VS Code → buka `analisis_ispa_karhutla.ipynb` → pilih kernel `.venv`.
+Open this folder in VS Code → open `analisis_ispa_karhutla.ipynb` → select the `.venv` kernel.
 
-## Cara pakai
+## Usage
 
-- **Notebook:** jalankan sel berurutan. Ubah `JALANKAN_SCRAPING = True` untuk mengakses internet.
-  Bila `False`, notebook hanya memakai data seed.
+- **Notebook:** run the cells in order. Set `JALANKAN_SCRAPING = True` to access the internet.
+  When `False`, the notebook uses the seed data only.
 - **Terminal:** `python main.py all --query "ISPA karhutla" --days 60`
-  (atau per tahap: `discover`, `scrape`, `facts`).
-- **Tes:** `pytest -q`
+  (or stage by stage: `discover`, `scrape`, `facts`).
+- **Tests:** `pytest -q`
 
-## Alur kerja
+## Workflow
 
-1. **Discovery.** Daftar berita dari Google News RSS (kata kunci `ISPA karhutla`) ditambah URL manual.
-2. **Scraping.** Unduh artikel dengan mematuhi `robots.txt`, jeda per domain, retry + backoff, dan cache
-   disk, sehingga menjalankan ulang tidak membebani server.
-3. **Ekstraksi fakta.** Setiap angka pada kalimat yang menyebut ISPA dicatat beserta wilayah, periode,
-   jenis (harian/mingguan/bulanan/kumulatif), dan skor keyakinan.
-4. **Penggabungan & pembersihan.** Hasil scraping digabung dengan data seed, lalu dibersihkan.
-5. **Analisis & visualisasi.** Ringkasan per provinsi, tren mingguan, perbandingan provinsi, dan
-   grafik interaktif (opsional, butuh plotly).
-6. **Korelasi dengan titik panas** (opsional) bila `data/external/hotspot.csv` tersedia.
-7. **Ekspor** ke Excel.
+1. **Discovery.** A list of news articles from Google News RSS (keyword `ISPA karhutla`) plus manual URLs.
+2. **Scraping.** Articles are downloaded while respecting `robots.txt`, with per-domain delays,
+   retry + backoff, and a disk cache, so re-running does not burden the servers.
+3. **Fact extraction.** Every number in a sentence that mentions ISPA is recorded together with its
+   region, period, type (daily/weekly/monthly/cumulative), and a confidence score.
+4. **Merging & cleaning.** Scraped results are merged with the seed data, then cleaned.
+5. **Analysis & visualization.** Per-province summary, weekly trend, province comparison, and an
+   interactive chart (optional, requires plotly).
+6. **Correlation with hotspots** (optional) when `data/external/hotspot.csv` is available.
+7. **Export** to Excel.
 
-## Struktur
+## Structure
 
-| Path | Isi |
+| Path | Contents |
 |---|---|
-| `ispa/http.py` | Fetcher: robots.txt, retry+backoff, jeda per domain, cache disk |
-| `ispa/discover.py` | Google News RSS + daftar URL manual |
-| `ispa/gnews.py` | Penanganan tautan Google News (redirect) |
-| `ispa/extract.py` | Parsing artikel, angka Indonesia (`11.276`, `174 ribu`, `78,1 persen`), periode, jenis |
-| `ispa/regions.py` | Gazetteer provinsi/kota (tambah sendiri di `KOTA`) |
-| `ispa/pipeline.py` | Scraping paralel & tabel fakta |
-| `ispa/analyze.py` | Pembersihan, ringkasan, grafik, korelasi, ekspor Excel |
-| `tests/` | Tes untuk ekstraksi, Google News, dan status pipeline |
-| `data/seed_fakta_ispa.csv` | Angka awal yang dicatat manual dari berita (ada URL sumber) |
-| `data/urls_manual.txt` | Tempel URL artikel/siaran pers resmi di sini |
-| `data/external/hotspot_contoh.csv` | Contoh format data titik panas per provinsi |
-| `analisis_ispa_karhutla.ipynb` | Notebook utama |
-| `main.py` | Antarmuka baris perintah (`discover`, `scrape`, `facts`, `all`) |
+| `ispa/http.py` | Fetcher: robots.txt, retry+backoff, per-domain delay, disk cache |
+| `ispa/discover.py` | Google News RSS + manual URL list |
+| `ispa/gnews.py` | Handling of Google News links (redirects) |
+| `ispa/extract.py` | Article parsing, Indonesian-format numbers (`11.276`, `174 ribu`, `78,1 persen`), period, type |
+| `ispa/regions.py` | Province/city gazetteer (add your own entries in `KOTA`) |
+| `ispa/pipeline.py` | Parallel scraping & facts table |
+| `ispa/analyze.py` | Cleaning, summaries, charts, correlation, Excel export |
+| `tests/` | Tests for extraction, Google News handling, and pipeline status |
+| `data/seed_fakta_ispa.csv` | Initial figures recorded manually from news (with source URLs) |
+| `data/urls_manual.txt` | Paste official article/press release URLs here |
+| `data/external/hotspot_contoh.csv` | Sample format for per-province hotspot data |
+| `analisis_ispa_karhutla.ipynb` | Main notebook |
+| `main.py` | Command-line interface (`discover`, `scrape`, `facts`, `all`) |
 
-## Keluaran
+## Output
 
-| File | Isi |
+| File | Contents |
 |---|---|
-| `data/processed/fakta_ispa.csv` | Fakta hasil ekstraksi otomatis |
-| `data/processed/artikel.csv` | Hasil scraping artikel (tidak disertakan di repositori, lihat bagian hak cipta) |
-| `data/processed/ispa_karhutla.xlsx` | Fakta bersih, ringkasan provinsi, dan deret mingguan |
-| `data/processed/grafik_ispa.png` | Grafik ringkasan |
+| `data/processed/fakta_ispa.csv` | Automatically extracted facts |
+| `data/processed/artikel.csv` | Scraped articles (not included in the repository, see the copyright section) |
+| `data/processed/ispa_karhutla.xlsx` | Clean facts, province summary, and weekly series |
+| `data/processed/grafik_ispa.png` | Summary chart |
 
-## Catatan penting
+## Important notes
 
-- Hasil ekstraksi otomatis adalah **kandidat**: cek kolom `skor`, `wilayah_dari`, dan `kalimat`, lalu
-  verifikasi ke sumber.
-- RSS Google News sering berupa redirect; bila tidak ter-resolve, hanya judul + ringkasan yang dipakai
-  (status `hanya_judul`). Untuk teks lengkap, masukkan URL penerbit langsung ke `data/urls_manual.txt`.
-- Patuhi robots.txt dan ketentuan situs. Fetcher sudah memeriksa robots.txt dan memberi jeda; jangan
-  dimatikan untuk situs berita.
+- Automatically extracted results are **candidates**: check the `skor`, `wilayah_dari`, and `kalimat`
+  columns, then verify against the source.
+- Google News RSS links are often redirects; if they cannot be resolved, only the title + summary are
+  used (status `hanya_judul`). For the full text, add the publisher's URL directly to
+  `data/urls_manual.txt`.
+- Respect robots.txt and each site's terms. The fetcher already checks robots.txt and applies delays;
+  do not disable these for news sites.
 
-## Kualitas data
+## Data quality
 
-Ekstraksi dari teks berita rawan salah. Notebook memuat sel pembersihan tambahan untuk menangani:
+Extraction from news text is error-prone. The notebook includes an additional cleaning cell that handles:
 
-- **Label jenis tidak konsisten**, misalnya angka yang sama berlabel kumulatif dan bulanan.
-- **Angka non-ISPA** (mis. kasus pneumonia dalam kalimat yang sama) terbaca sebagai ISPA.
-- **Subset populasi** (balita, kelompok usia) terbaca sebagai angka umum.
-- **Cakupan wilayah keliru**: pernyataan wali kota/bupati terbaca sebagai angka provinsi, dan angka
-  nasional bisa terbaca sebagai milik satu provinsi.
-- **Periode kosong atau salah**, sehingga tidak semua fakta bisa masuk deret waktu.
-- **Angka tidak sebanding antarsumber**: ada yang kumulatif, mingguan, atau bulanan, dengan tanggal data
-  dan definisi berbeda.
+- **Inconsistent type labels**, e.g. the same number labeled both cumulative and monthly.
+- **Non-ISPA numbers** (e.g. pneumonia cases in the same sentence) being read as ISPA.
+- **Population subsets** (toddlers, specific age groups) being read as general figures.
+- **Wrong regional scope**: a mayor's or regent's statement read as a province-level figure, and
+  national figures attributed to a single province.
+- **Missing or wrong periods**, so not every fact can be placed in a time series.
+- **Figures that are not comparable across sources**: some are cumulative, weekly, or monthly, with
+  different data dates and definitions.
 
-Baris yang dicurigai ditandai beserta alasannya (`perlu_cek`) dan perlu dicocokkan manual dengan artikel
-sumber.
+Suspicious rows are flagged with a reason (`perlu_cek`, "needs checking") and must be verified manually
+against the source article.
 
-## Keterbatasan
+## Limitations
 
-- Jumlah provinsi dan sumber terbatas, jadi korelasi dengan titik panas hanya bersifat indikatif.
-- ISPA punya banyak penyebab selain asap karhutla, termasuk faktor musiman.
-- Sebagian artikel hanya terbaca judulnya atau terpotong, sehingga angkanya bisa terlewat.
+- The number of provinces and sources is limited, so the correlation with hotspots is only indicative.
+- ISPA has many causes other than fire smoke, including seasonal effects.
+- Some articles are read only by title or are truncated, so their figures may be missed.
 
-## Hak cipta
+## Copyright
 
-Repositori ini hanya menyimpan angka dan kalimat pendek untuk verifikasi. Teks lengkap artikel hasil
-scraping (`data/processed/artikel.csv`) tidak disertakan. Kutip sumber asli (kolom `url`) dan patuhi
-ketentuan masing-masing situs.
+This repository stores only figures and short sentences for verification. The full text of scraped
+articles (`data/processed/artikel.csv`) is not included. Cite the original sources (the `url` column)
+and comply with each site's terms.
