@@ -15,4 +15,4 @@ selectolax<1.0         # googlenewsdecoder 0.1.7 butuh backend lama selectolax
 trafilatura>=1.9       # ekstraksi isi artikel lebih bersih
 plotly>=5.20           # grafik interaktif di notebook
 nbformat>=4.2.0        # wajib bila memakai plotly di notebook
-pytest>=8.0            # menjalankan tes
+pytest>=8.0            # menjalankan tesipywidgets
