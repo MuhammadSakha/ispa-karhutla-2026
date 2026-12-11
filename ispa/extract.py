@@ -5,15 +5,12 @@ import logging
 import re
 from datetime import date
 from urllib.parse import urlparse
-
 from bs4 import BeautifulSoup
-
 from .regions import find_region
 
 log = logging.getLogger(__name__)
 
-# trafilatura opsional. Diimpor SEKALI di thread utama saat modul dimuat: impor pertamanya lambat
-# dan, bila dipicu bersamaan dari beberapa thread pekerja, modul bisa terlihat setengah termuat
+
 # (error "module 'trafilatura' has no attribute 'extract'").
 try:
     import trafilatura as _trafilatura
@@ -59,7 +56,7 @@ def parse_id_date(text: str | None) -> str | None:
     return None
 
 
-# ----------------------------------------------------------------------------- angka
+# angka
 NUM = r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?"
 UNITS = "kasus|orang|warga|pasien|balita|penderita|jiwa"
 
@@ -80,12 +77,12 @@ _TREN = re.compile(r"naik|meningkat|melonjak|lonjakan|bertambah|peningkatan", re
 
 _M = "januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember"
 _WEEK = re.compile(
-    r"(?:minggu|pekan)\s+(?:ke-?\s*)?\d+(?:\s*(?:hingga|sampai|-|–|s\.?d\.?)\s*(?:ke-?\s*)?\d+)?", re.I)
+    r"(?:minggu|pekan)\s+(?:epidemiologi\s+)?(?:ke-?\s*)?\d+(?:\s*(?:hingga|sampai|-|–|s\.?d\.?)\s*(?:ke-?\s*)?\d+)?", re.I)
 _DATERANGE = re.compile(
     rf"(?:\d{{1,2}}\s+)?(?:{_M})(?:\s+\d{{4}})?(?:\s*(?:hingga|sampai|-|–|dan|s\.?d\.?)\s*"
     rf"(?:\d{{1,2}}\s+)?(?:{_M})(?:\s+\d{{4}})?)?", re.I)
 _RANGE_WORD = re.compile(r"hingga|sampai|\bs\.?d\.?\b|(?<=\d)\s*[-–]\s*(?:ke-?\s*)?\d", re.I)
-_CUMUL = re.compile(r"kumulatif|total|akumulasi|sejak|hingga|sepanjang|selama", re.I)
+_CUMUL = re.compile(r"kumulatif|total|akumulasi|sejak|hingga|sepanjang", re.I)
 
 
 def to_number(num: str, scale: str | None = None) -> int | float:
@@ -115,6 +112,10 @@ def _jenis(sent: str, start: int, end: int, periode: str | None) -> str:
         return "harian"
     if periode and _WEEK.fullmatch(periode):
         return "kumulatif" if _RANGE_WORD.search(periode) else "mingguan"
+    if periode and re.search(r"hingga|sampai|\bs\.?d\.?\b|[-–]", periode):   # rentang bulan/tanggal -> kumulatif
+        return "kumulatif"
+    if _CUMUL.search(sent):
+        return "kumulatif"
     if _CUMUL.search(sent):
         return "kumulatif"
     if periode:

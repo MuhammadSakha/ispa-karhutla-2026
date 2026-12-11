@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib.ticker import MaxNLocator
 
-WEEK_NUM = r"(?:minggu|pekan)\s+(?:ke-?\s*)?(\d+)"
+WEEK_NUM = r"(?:minggu|pekan)\s+(?:epidemiologi\s+)?(?:ke-?\s*)?(\d+)"
 
 
 def load_facts(*paths: str | Path) -> pd.DataFrame:

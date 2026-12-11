@@ -103,3 +103,19 @@ def test_analyze_seed():
     a = pd.DataFrame({"p": list("abcde"), "kasus": [1, 2, 3, 4, 5]})
     b = pd.DataFrame({"p": list("abcde"), "hotspot": [10, 20, 30, 40, 50]})
     assert abs(analyze.correlate(a, b, ["p"], "kasus", "hotspot") - 1.0) < 1e-9
+    
+    
+def test_minggu_epidemiologi():
+    f = extract_facts("Kasus ISPA di Kalimantan Selatan meningkat dari 3.509 kasus pada minggu epidemiologi ke-39 menjadi 3.875 kasus pada minggu ke-40.", "")
+    assert _by_value(f, 3509)[0]["periode"].lower() == "minggu epidemiologi ke-39"
+    assert _by_value(f, 3875)[0]["periode"].lower() == "minggu ke-40"
+    assert _by_value(f, 3509)[0]["jenis"] == "mingguan"
+    
+def test_selama_bulan_bukan_kumulatif():
+    f = extract_facts("Dinkes Sumatera Utara mencatat sebanyak 89.638 kasus ISPA selama September 2026.", "")
+    assert _by_value(f, 89638)[0]["jenis"] == "bulanan"
+
+
+def test_rentang_bulan_dengan_strip_kumulatif():
+    f = extract_facts("Secara kumulatif ada 333.470 kasus ISPA pada 18 Agustus - 21 Oktober dari 7 provinsi.", "")
+    assert _by_value(f, 333470)[0]["jenis"] == "kumulatif"
