@@ -64,11 +64,10 @@ Open this folder in VS Code → open `analisis_ispa_karhutla.ipynb` → select t
 | `ispa/extract.py` | Article parsing, Indonesian-format numbers (`11.276`, `174 ribu`, `78,1 persen`), period, type |
 | `ispa/regions.py` | Province/city gazetteer (add your own entries in `KOTA`) |
 | `ispa/pipeline.py` | Parallel scraping & facts table |
-| `ispa/analyze.py` | Cleaning, summaries, charts, correlation, Excel export |
+| `ispa/analyze.py` | Cleaning, summaries, charts, Excel export |
 | `tests/` | Tests for extraction, Google News handling, and pipeline status |
 | `data/seed_fakta_ispa.csv` | Initial figures recorded manually from news (with source URLs) |
 | `data/urls_manual.txt` | Paste official article/press release URLs here |
-| `data/external/hotspot_contoh.csv` | Sample format for per-province hotspot data |
 | `docs/images/` | Images used in this README |
 | `analisis_ispa_karhutla.ipynb` | Main notebook |
 | `main.py` | Command-line interface (`discover`, `scrape`, `facts`, `all`) |
