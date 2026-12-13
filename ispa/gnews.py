@@ -1,9 +1,5 @@
 """Decode URL Google News dan beri status kegagalan yang rinci.
 
-URL RSS Google News (news.google.com/rss/articles/CBM...) hanyalah pengalihan
-terenkode. Fetch langsung hanya mendarat di halaman perantara Google, bukan di
-situs berita aslinya. Modul ini mengubahnya menjadi URL asli lebih dulu.
-
 Pemakaian:
     from ispa.gnews import resolve_url, resolve_banyak, klasifikasi_fetch
     final_url, status = resolve_url(url)
