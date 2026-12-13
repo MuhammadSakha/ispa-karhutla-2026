@@ -1,14 +1,5 @@
 """Fetcher HTTP yang sopan: robots.txt, retry + backoff, jeda per domain, cache di disk.
 
-Perbaikan dibanding versi sebelumnya:
-- Batas waktu TOTAL per unduhan (`deadline`), bukan hanya batas per-baca. Server yang
-  mengirim data sangat pelan tidak bisa lagi menahan satu pekerja tanpa batas.
-- Ukuran unduhan dibatasi (`max_bytes`).
-- robots.txt diambil dengan kunci per domain, bukan satu kunci global, sehingga satu
-  domain yang lambat tidak menahan semua pekerja.
-- Deteksi encoding hanya memeriksa potongan awal (menghindari deteksi lambat di halaman besar).
-- Jejak aktivitas ditulis ke `fetch.log` (di folder induk cache) agar bisa dipantau
-  dengan `tail -f` dan URL yang tersangkut mudah ditemukan.
 """
 from __future__ import annotations
 
