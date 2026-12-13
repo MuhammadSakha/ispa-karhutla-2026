@@ -25,13 +25,7 @@ def google_news_rss(
     days: int | None = 90,
     max_items: int = 100,
 ) -> pd.DataFrame:
-    """Cari berita lewat RSS Google News.
-
-    Catatan: RSS adalah feed yang memang disediakan untuk dibaca program, jadi
-    robots.txt tidak diperiksa untuk feed-nya. Artikel penerbit tetap diperiksa
-    robots.txt saat di-scrape. Tautan RSS sering berupa redirect Google; jika tidak
-    bisa di-resolve, pipeline otomatis memakai judul + ringkasan RSS saja.
-    """
+    
     q = f"{query} when:{days}d" if days else query
     res = fetcher.fetch(RSS_TEMPLATE.format(q=quote_plus(q)), use_cache=False, respect_robots=False)
     if res is None:
